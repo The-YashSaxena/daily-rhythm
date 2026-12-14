@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9f7fc">
+<title>Daily Rhythm</title>
+<style>
+  :root { color-scheme: light; font-family: "Inter", "Segoe UI", sans-serif; color: #251934; background: #f9f7fc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #8750c7; outline-offset: 3px; }
+  header { background: #fff; border-bottom: 1px solid #ebe4f1; }
+  .bar, main { max-width: 960px; margin: auto; padding-inline: 24px; }
+  .bar { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { font-weight: 800; letter-spacing: -.035em; display: flex; align-items: center; gap: 9px; }
+  .mark { display: grid; place-items: center; width: 34px; height: 34px; color: #fff; background: #6839a2; border-radius: 10px; font-size: 22px; }
+  nav { display: flex; gap: 4px; }
+  nav button, .secondary { border: 0; border-radius: 10px; padding: 10px 13px; background: transparent; color: #544663; font-weight: 650; }
+  nav button[aria-current="page"], .secondary { background: #eee5f8; color: #552a89; }
+  main { padding-block: 36px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(30px, 5vw, 43px); letter-spacing: -.06em; line-height: 1.08; }
+  h2 { font-size: 21px; letter-spacing: -.035em; }
+  .muted, small { color: #665873; }
+  .date { margin-top: 7px; }
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 24px 0; padding: 25px 32px; border-radius: 23px; background: linear-gradient(120deg, #ede3ff, #f6eaff 67%, #fbe6f0); border: 1px solid #e8d9f7; }
+  .score { display: flex; align-items: baseline; gap: 7px; margin-block: 3px; }
+  .score strong { font-size: 60px; letter-spacing: -.085em; line-height: 1.08; }
+  .score span { color: #5e4873; font-weight: 650; }
+  .ring { width: 110px; height: 110px; flex-shrink: 0; border-radius: 50%; background: conic-gradient(#713bb0 var(--progress), #dcd0ee 0); display: grid; place-items: center; }
+  .ring span { width: 88px; height: 88px; border-radius: inherit; background: #f7ecff; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .card, .panel { border: 1px solid #e9e0ef; background: #fff; border-radius: 17px; padding: 16px; }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .glyph { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--tint); }
+  .badge { margin-left: auto; border-radius: 20px; padding: 5px 9px; background: #f4eff9; color: #582d88; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .fields, .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fields label { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #62536b; }
+  input[type=number], input[type=date] { width: 76px; border: 1px solid #dcd0e8; border-radius: 8px; padding: 8px; color: #251934; background: #fcfaff; }
+  input[type=date] { width: auto; }
+  input[type=text] { width: min(240px, 100%); border: 1px solid #dcd0e8; border-radius: 8px; padding: 8px; }
+  .task-settings { margin-top: 10px; }
+  .task-settings summary { cursor: pointer; color: #552a89; font-weight: 650; }
+  .task-settings .fields { margin-top: 8px; }
+  .counter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .counter button:disabled { opacity: .5; cursor: default; }
+  .schedule-grid { display: grid; gap: 6px; margin-top: 12px; }
+  .schedule-row { display: grid; grid-template-columns: 1fr 80px 80px; align-items: center; gap: 8px; }
+  .schedule-row input[type=number] { width: 100%; }
+  .add-task summary { cursor: pointer; font-weight: 700; color: #552a89; }
+  .add-task form { margin-top: 12px; }
+  .card h2, .result-row strong { overflow-wrap: anywhere; }
+  .check { display: flex; align-items: center; gap: 5px; background: #f7f3fa; border: 1px solid #efe8f4; border-radius: 9px; padding: 8px; font-size: 14px; }
+  .check:has(input:checked) { background: #ece0fa; border-color: #d8c1ef; }
+  input[type=checkbox] { accent-color: #6839a2; margin: 0; width: 17px; height: 17px; }
+  .actions, .week-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .primary { border: 0; border-radius: 11px; padding: 11px 17px; background: #66359c; color: white; font-weight: 700; }
+  .panel { margin-top: 14px; }
+  .result-row, .history-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #f0eaf4; }
+  .result-row:last-child, .history-row:last-child { border-bottom: 0; }
+  .result-row small { display: block; margin-top: 3px; }
+  .status { font-size: 13px; font-weight: 700; padding: 5px 9px; border-radius: 20px; white-space: nowrap; }
+  .met { background: #e5f4eb; color: #245b3d; }
+  .partial { background: #fff0d9; color: #784d17; }
+  .missed { background: #f2edf6; color: #604c70; }
+  .share { white-space: pre-wrap; width: 100%; min-height: 155px; padding: 10px; border: 1px solid #dcd0e8; border-radius: 8px; font: inherit; }
+  .view { min-width: 80px; }
+  .empty { margin-top: 9px; }
+  @media(max-width:600px) {
+    .bar, main { padding-inline: 16px; }
+    .bar { min-height: 63px; }
+    nav button { padding-inline: 8px; font-size: 14px; }
+    main { padding-block: 25px; }
+    .cards { grid-template-columns: 1fr; }
+    .hero { padding: 18px; }
+    .ring { width: 86px; height: 86px; }
+    .ring span { width: 68px; height: 68px; font-size: 20px; }
+    .score strong { font-size: 50px; }
+  }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><span class="mark" aria-hidden="true">✳</span>Daily Rhythm</div>
+  <nav aria-label="Tracker"><button data-view="Today">Today</button><button data-view="Result">Result</button><button data-view="History">History</button></nav>
+</div></header>
+<main id="app"></main>
+<script>
+"use strict";
+const app = document.querySelector("#app");
+const storageKey = "daily-rhythm-v1";
+const goals = [
+  { name: "Study", icon: "📖", tint: "#efe5fd", max: 6, actual: d => d.study, target: d => d.target, unit: "min" },
+  { name: "Meals", icon: "🍽️", tint: "#ffeee4", max: 6, checks: ["Breakfast", "Lunch", "Dinner"] },
+  { name: "Water", icon: "💧", tint: "#e1eef9", max: 2, checks: ["Bottle 1", "Bottle 2"] },
+  { name: "Sleep", icon: "🌙", tint: "#f1e8fd", max: 4, actual: d => d.sleep, target: () => 8, unit: "hr" },
+  { name: "Skincare", icon: "✨", tint: "#fbe5ef", max: 2, checks: ["Morning", "Evening"] }
+];
+let days = {};
+let schedules = {};
+let storageMessage = "";
+try {
+  days = JSON.parse(localStorage.getItem(storageKey)) || {};
+  schedules = JSON.parse(localStorage.getItem(storageKey + "-schedules")) || {};
+}
+catch { storageMessage = "Saved history could not be loaded."; }
+function dateKey(date = new Date()) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+}
+function shift(key, delta) {
+  const date = new Date(key + "T12:00:00");
+  date.setDate(date.getDate() + delta);
+  return dateKey(date);
+}
+function monday(key) { return shift(key, -((new Date(key + "T12:00:00").getDay() + 6) % 7)); }
+function displayDate(key, long = false) {
+  return new Date(key + "T12:00:00").toLocaleDateString("en", {
+    weekday: long ? "long" : "short", month: long ? "long" : "short", day: "numeric", year: "numeric"
+  });
+}
+let selected = dateKey();
+let week = monday(selected);
+let view = "Today";
+function getDay(key = selected) {
+  const day = days[key] || { study: null, target: 45, sleep: null, checks: {}, complete: false };
+  if (day.complete) return day;
+  const tasks = [...(day.tasks || [])];
+  const weekday = new Date(key + "T12:00:00").getDay();
+  for (const versions of Object.values(schedules)) {
+    const plan = versions.findLast(version => version.start <= key);
+    const slot = plan?.slots[weekday];
+    if (slot?.target && !tasks.some(task => task.plan === plan.id)) {
+      tasks.push({ name: plan.name, plan: plan.id, actual: 0, ...slot });
+    }
+  }
+  return { ...day, tasks };
+}
+function escapeText(value) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+function roundPoints(value) { return Math.round(value * 100) / 100; }
+function calculate(day) {
+  const builtIn = goals.map((goal, index) => {
+    const max = day.weights?.[index] ?? goal.max;
+    const actual = goal.checks ? goal.checks.filter(item => day.checks[item]).length : goal.actual(day) || 0;
+    const target = goal.checks ? goal.checks.length : goal.target(day);
+    const skipped = Boolean(day.skipped?.[index]);
+    const met = !skipped && actual >= target;
+    const points = goal.checks ? roundPoints(actual * max / target) : met ? max : 0;
+    return { ...goal, index, max, actual, target, met, skipped, points, detail: actual + " / " + target + (goal.unit ? " " + goal.unit : "") };
+  });
+  const custom = (day.tasks || []).map((task, index) => ({
+    ...task, index, custom: true, icon: "✓", tint: "#e5f4eb",
+    met: !task.skipped && task.actual >= task.target,
+    points: roundPoints(task.actual * task.max / task.target),
+    detail: task.actual + " / " + task.target
+  }));
+  return [...builtIn, ...custom];
+}
+function save(day) {
+  days[selected] = day;
+  persist();
+}
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(days));
+    localStorage.setItem(storageKey + "-schedules", JSON.stringify(schedules));
+    storageMessage = "";
+  }
+  catch { storageMessage = "Changes are available for this session. This browser could not save them."; }
+}
+function score(results) { return roundPoints(results.reduce((total, goal) => total + (goal.skipped ? 0 : goal.points), 0)); }
+function possible(results) { return results.reduce((total, goal) => total + (goal.skipped ? 0 : goal.max), 0); }
+function hero(day, results) {
+  const total = score(results);
+  const max = possible(results);
+  const percent = max ? Math.round(total / max * 100) : 0;
+  return '<section class="hero" aria-label="Daily score"><div><h2>' +
+    (day.complete ? "Final score" : "Points earned") + '</h2><div class="score"><strong>' + total +
+    '</strong><span>/ ' + max + ' points</span></div><p class="muted">' + results.filter(goal => goal.met).length +
+    ' of ' + results.filter(goal => !goal.skipped).length + ' goals met</p></div><div class="ring" aria-hidden="true" style="--progress:' + percent +
+    '%"><span>' + percent + '%</span></div></section>';
+}
+function field(name, label, value, min, max, step, required = false) {
+  return '<label>' + label + '<input type="number" name="' + name + '" value="' + (value ?? "") +
+    '" min="' + min + '" max="' + max + '" step="' + step + '"' + (required ? " required" : "") + '></label>';
+}
+function today(day, results) {
+  const cards = results.map(goal => {
+    const controls = goal.custom ? '<div class="counter" data-counter="' + goal.index + '"><strong>' + goal.actual + ' of ' + goal.target + ' complete</strong>' +
+      '<button type="button" class="primary" data-count="' + goal.index + '" data-step="1"' +
+      (goal.met ? ' disabled' : '') + '>+1</button><button type="button" class="secondary" data-count="' + goal.index +
+      '" data-step="-1"' + (!goal.actual ? ' disabled' : '') + '>Undo</button></div>' :
+      goal.checks ? '<div class="checks">' + goal.checks.map(item =>
+      '<label class="check"><input type="checkbox" name="' + item + '"' + (day.checks[item] ? ' checked' : '') +
+      '>' + item + '</label>').join("") + '</div>' : '<div class="fields">' +
+      (goal.name === "Study" ? field("study", "Minutes studied", day.study, 0, 1440, 1) +
+      '<small id="study-target">of ' + day.target + ' min</small>' : field("sleep", "Hours last night", day.sleep, 0, 24, "any") +
+      '<small>of 8 hr</small>') + '</div>';
+    const weight = (goal.custom ? "taskPoints:" : "weight:") + goal.index;
+    const id = (goal.custom ? "task:" : "goal:") + goal.index;
+    return '<section class="card"><div class="card-head"><span class="glyph" aria-hidden="true" style="--tint:' +
+      goal.tint + '">' + goal.icon + '</span><h2>' + escapeText(goal.name) + '</h2><span class="badge">' + badgeText(goal) +
+      '</span></div>' + (goal.skipped ? '' : controls) + '<details class="task-settings" data-settings="' + id +
+      '"><summary>Edit</summary><div class="fields">' +
+      field(weight, "Max points", goal.max, 1, 999, 1, true) +
+      (goal.name === "Study" && !goal.custom ? field("target", "Target minutes", day.target, 1, 1440, 1, true) : '') +
+      (goal.custom && !goal.skipped ? field("count:" + goal.index, "Completed", goal.actual, 0, goal.target, 1, true) : '') +
+      '<button type="button" class="secondary" data-skip="' + id + '">' + (goal.skipped ? 'Restore task' : 'Skip today') + '</button>' +
+      (goal.custom && !goal.plan ? '<button type="button" class="secondary" data-remove="' + goal.index + '">Remove task</button>' : '') +
+      '</div></details></section>';
+  }).join("");
+  return '<h1>' + (selected === dateKey() ? "Today" : "Edit day") + '</h1><p class="muted date">' +
+    displayDate(selected, true) + '</p>' + hero(day, results) +
+    '<details class="panel add-task"><summary>Add task</summary><form id="add-task"><div class="fields">' +
+    '<label>Task name <input name="name" type="text" maxlength="80" placeholder="College lectures attended" required></label>' +
+    field("target", "Target count", 1, 1, 999, 1, true) +
+    field("points", "Max points", 5, 1, 999, 1, true) +
+    '</div><div class="actions"><button class="primary" type="submit">Add to day</button></div></form></details>' +
+    (selected === dateKey() ? schedulePanel() : '') +
+    '<form id="daily-log"><div class="cards">' + cards + '</div><div class="actions"><button class="primary" type="submit">' +
+    (day.complete ? "Save result" : "Finish day") + '</button><small id="saveStatus" role="status">' +
+    (storageMessage || "Entries save in this browser.") + '</small></div></form>';
+}
+function badgeText(goal) { return goal.skipped ? "Skipped" : goal.points + " / " + goal.max + " pts"; }
+const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+let editPlan = "";
+function schedulePanel() {
+  const plans = Object.values(schedules).map(versions => versions.at(-1)).filter(plan => plan.slots.some(slot => slot.target));
+  const plan = plans.find(item => item.id === editPlan);
+  const rows = [1, 2, 3, 4, 5, 6, 0].map(index => {
+    const slot = plan?.slots[index];
+    const name = weekdays[index];
+    return '<div class="schedule-row"><span>' + name + '</span><input type="number" aria-label="' + name +
+      ' target" name="target' + index + '" min="0" max="999" value="' + (slot?.target || 0) +
+      '" required><input type="number" aria-label="' + name + ' max points" name="points' + index +
+      '" min="1" max="999" value="' + (slot?.max || 5) + '" required></div>';
+  }).join("");
+  return '<details class="panel add-task" id="schedule-panel"' + (plan ? ' open' : '') + '><summary>Repeat tasks by weekday</summary>' +
+    plans.map(item => '<div class="history-row"><strong>' + escapeText(item.name) + '</strong><button class="secondary" data-plan="' +
+      item.id + '">Edit</button></div>').join("") +
+    '<form id="schedule"><label>Task name <input type="text" name="name" maxlength="80" required></label>' +
+    '<p class="muted empty">Use 0 on days off. Schedule changes apply from today.</p><div class="schedule-grid">' +
+    '<div class="schedule-row muted"><span>Day</span><span>Target</span><span>Max pts</span></div>' + rows + '</div>' +
+    '<div class="actions"><button class="primary" type="submit">Save schedule</button>' +
+    (plan ? '<button type="button" class="secondary" data-action="cancel-plan">Cancel edit</button>' : '') + '</div></form></details>';
+}
+function status(goal, complete) {
+  if (goal.skipped) return ["missed", "Skipped"];
+  if (goal.met) return ["met", "Met"];
+  if (goal.actual > 0) return ["partial", "Partly met"];
+  return ["missed", complete ? "Missed" : "Open"];
+}
+function result(day, results) {
+  return '<h1>Daily result</h1><p class="muted date">' + displayDate(selected, true) +
+    (day.complete ? '' : ' · In progress') + '</p>' + hero(day, results) + '<section class="panel"><h2>Goal breakdown</h2>' +
+    results.map(goal => {
+      const [style, label] = status(goal, day.complete);
+      return '<div class="result-row"><div><strong>' + escapeText(goal.name) + '</strong>' + (goal.skipped ? '' :
+        '<small>' + goal.detail + ' · ' + badgeText(goal) + '</small>') +
+        '</div><span class="status ' + style + '">' + label + '</span></div>';
+    }).join("") + '</section><div class="actions"><button class="primary" data-action="edit">Edit day</button>' +
+    '<button class="secondary" data-action="share">Share result</button>' +
+    '<button class="secondary" data-action="download">Download summary</button><small id="shareStatus" role="status"></small></div>';
+}
+function history() {
+  const keys = Array.from({ length: 7 }, (_, index) => shift(week, index));
+  const elapsed = keys.filter(key => key <= dateKey());
+  const counts = new Map();
+  for (const key of elapsed) {
+    const day = getDay(key);
+    const dailyCounts = new Map();
+    for (const goal of calculate(day)) {
+      if (goal.skipped || (!days[key] && !goal.plan)) continue;
+      const id = (goal.custom ? "task:" : "goal:") + goal.name.toLowerCase();
+      dailyCounts.set(id, { name: goal.name, met: (dailyCounts.get(id)?.met ?? true) && goal.met });
+    }
+    for (const [id, goal] of dailyCounts) {
+      const count = counts.get(id) || { name: goal.name, met: 0, logged: 0 };
+      count.logged++;
+      if (goal.met) count.met++;
+      counts.set(id, count);
+    }
+  }
+  const weekly = [...counts.values()].map(goal =>
+    '<div class="result-row"><strong>' + escapeText(goal.name) + '</strong><span>' +
+    goal.met + ' / ' + goal.logged + ' days planned</span></div>').join("");
+  const rows = elapsed.map(key => {
+    const day = getDay(key);
+    const results = calculate(day);
+    const label = day.complete ? score(results) + ' / ' + possible(results) + ' points' : days[key] ? 'In progress' : 'No entry';
+    return '<div class="history-row"><div><strong>' + displayDate(key) + '</strong><br><small>' + label +
+      '</small></div><button class="secondary view" data-day="' + key + '">' + (days[key] ? 'View' : 'Log') + '</button></div>';
+  }).join("");
+  return '<h1>History</h1><div class="week-controls"><button class="secondary" data-action="previous" aria-label="Previous week">←</button>' +
+    '<label>Week of <input type="date" id="week" value="' + week + '" max="' + dateKey() + '"></label>' +
+    '<button class="secondary" data-action="next" aria-label="Next week"' + (week >= monday(dateKey()) ? ' disabled' : '') +
+    '>→</button></div><section class="panel"><h2>Goals met this week</h2>' +
+    (counts.size ? weekly : '<p class="muted empty">Log a task or add a schedule to start your weekly review.</p>') +
+    '</section><section class="panel"><h2>Daily entries</h2>' + rows + '</section>';
+}
+function render(focus = false) {
+  const day = getDay();
+  const results = calculate(day);
+  for (const button of document.querySelectorAll("nav button")) {
+    if (button.dataset.view === view) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  app.innerHTML = (view === "Today" ? today(day, results) : view === "Result" ? result(day, results) : history()) +
+    (storageMessage && view !== "Today" ? '<p class="muted empty" role="status">' + storageMessage + '</p>' : "");
+  const plan = schedules[editPlan]?.at(-1);
+  const scheduleName = app.querySelector('#schedule input[name="name"]');
+  if (plan && scheduleName) scheduleName.value = plan.name;
+  if (focus) {
+    const heading = app.querySelector("h1");
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+}
+function update(form) {
+  const day = getDay();
+  for (const input of form.querySelectorAll("input")) {
+    if (!input.validity.valid) continue;
+    const [kind, index] = input.name.split(":");
+    if (input.type === "checkbox") day.checks[input.name] = input.checked;
+    else if (kind === "weight") (day.weights ||= {})[index] = input.valueAsNumber;
+    else if (kind === "count") day.tasks[index].actual = input.valueAsNumber;
+    else if (kind === "taskPoints") day.tasks[index].max = input.valueAsNumber;
+    else day[input.name] = input.value === "" ? null : input.valueAsNumber;
+  }
+  save(day);
+  refreshLog(day);
+}
+function refreshLog(day) {
+  app.querySelector("#saveStatus").textContent = storageMessage || "Entries save in this browser.";
+  const results = calculate(day);
+  app.querySelector(".hero").outerHTML = hero(day, results);
+  app.querySelectorAll(".badge").forEach((badge, index) => {
+    const goal = results[index];
+    badge.textContent = badgeText(goal);
+  });
+  const studyTarget = app.querySelector("#study-target");
+  if (studyTarget) studyTarget.textContent = "of " + day.target + " min";
+  app.querySelectorAll("[data-counter]").forEach(counter => {
+    const task = day.tasks[counter.dataset.counter];
+    counter.querySelector("strong").textContent = task.actual + " of " + task.target + " complete";
+    counter.querySelector('[data-step="1"]').disabled = task.actual >= task.target;
+    counter.querySelector('[data-step="-1"]').disabled = task.actual === 0;
+  });
+}
+function resultSummary() {
+  const day = getDay();
+  const results = calculate(day);
+  return ["Daily Rhythm · " + displayDate(selected, true),
+    (day.complete ? "Final result" : "In progress") + " · " + score(results) + " / " + possible(results) + " points",
+    ...results.map(goal => goal.name + " — " + status(goal, day.complete)[1] + (goal.skipped ? "" : " (" + goal.detail + ")"))].join("\n");
+}
+function downloadResult() {
+  const url = URL.createObjectURL(new Blob([resultSummary()], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "daily-rhythm-" + selected + ".txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function shareResult() {
+  const summary = resultSummary();
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: "Daily Rhythm", text: summary });
+      return;
+    }
+    await navigator.clipboard.writeText(summary);
+    const notice = document.querySelector("#shareStatus");
+    if (notice) notice.textContent = "Copied. Paste it into a message.";
+  } catch (error) {
+    if (error.name === "AbortError" || view !== "Result") return;
+    let copy = app.querySelector("textarea");
+    if (!copy) {
+      copy = document.createElement("textarea");
+      copy.className = "share";
+      copy.readOnly = true;
+      copy.setAttribute("aria-label", "Result to copy");
+      app.append(copy);
+    }
+    copy.value = summary;
+    copy.select();
+    copy.focus();
+  }
+}
+document.addEventListener("input", event => {
+  if (event.target.form?.id === "daily-log") update(event.target.form);
+  if (["add-task", "schedule"].includes(event.target.form?.id)) event.target.setCustomValidity("");
+});
+document.addEventListener("change", event => {
+  if (event.target.id !== "week" || !event.target.value || !event.target.validity.valid) return;
+  week = monday(event.target.value);
+  render();
+  document.querySelector("#week").focus();
+});
+function taskTitle(name) {
+  const title = name.value.trim();
+  if (!title) {
+    name.setCustomValidity("Enter a task name.");
+    name.reportValidity();
+  }
+  return title;
+}
+function saveSchedule(form) {
+  const title = taskTitle(form.elements.namedItem("name"));
+  if (!title) return;
+  const slots = weekdays.map((_, index) => ({
+    target: form.elements.namedItem("target" + index).valueAsNumber,
+    max: form.elements.namedItem("points" + index).valueAsNumber
+  }));
+  const key = dateKey();
+  const id = editPlan || "plan-" + Date.now() + "-" + Object.keys(schedules).length;
+  const versions = schedules[id] ||= [];
+  if (versions.at(-1)?.start === key) versions.pop();
+  versions.push({ id, name: title, start: key, slots });
+  const entry = days[key];
+  if (entry && !entry.complete) {
+    const slot = slots[new Date(key + "T12:00:00").getDay()];
+    entry.tasks = (entry.tasks || []).flatMap(task => {
+      if (task.plan !== id) return [task];
+      return slot.target ? [{ ...task, ...slot, name: title, actual: Math.min(task.actual, slot.target) }] : [];
+    });
+  }
+  persist();
+  editPlan = "";
+  render();
+  const panel = app.querySelector("#schedule-panel");
+  panel.open = true;
+  panel.querySelector("summary").focus();
+}
+document.addEventListener("submit", event => {
+  event.preventDefault();
+  if (event.target.id === "schedule") {
+    saveSchedule(event.target);
+    return;
+  }
+  if (event.target.id === "add-task") {
+    const { name, target, points } = event.target.elements;
+    const title = taskTitle(name);
+    if (!title) return;
+    const day = getDay();
+    (day.tasks ||= []).push({ name: title, actual: 0, target: target.valueAsNumber, max: points.valueAsNumber });
+    save(day);
+    render();
+    app.querySelector('[data-count="' + (day.tasks.length - 1) + '"][data-step="1"]').focus();
+    return;
+  }
+  update(event.target);
+  const day = getDay();
+  day.complete = true;
+  save(day);
+  view = "Result";
+  render(true);
+});
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || button.type === "submit" && button.form) return;
+  const { action, day, remove, count, step, skip, plan, view: nextView } = button.dataset;
+  if (action === "share") { shareResult(); return; }
+  if (action === "download") { downloadResult(); return; }
+  if (plan || action === "cancel-plan") {
+    editPlan = plan || "";
+    render();
+    const panel = app.querySelector("#schedule-panel");
+    panel.open = true;
+    panel.querySelector(plan ? 'input[name="name"]' : 'summary').focus();
+    return;
+  }
+  if (count !== undefined) {
+    const entry = getDay();
+    const task = entry.tasks[count];
+    task.actual = Math.max(0, Math.min(task.target, task.actual + Number(step)));
+    save(entry);
+    refreshLog(entry);
+    const input = app.querySelector('input[name="count:' + count + '"]');
+    if (input) input.value = task.actual;
+    const group = app.querySelector('[data-counter="' + count + '"]');
+    const same = group.querySelector('[data-step="' + step + '"]');
+    (same.disabled ? group.querySelector('button:not(:disabled)') : same)?.focus();
+    return;
+  }
+  if (skip) {
+    const entry = getDay();
+    const [kind, index] = skip.split(":");
+    if (kind === "task") entry.tasks[index].skipped = !entry.tasks[index].skipped;
+    else {
+      entry.skipped ||= {};
+      entry.skipped[index] = !entry.skipped[index];
+    }
+    save(entry);
+    render();
+    const settings = app.querySelector('[data-settings="' + skip + '"]');
+    settings.open = true;
+    settings.querySelector('[data-skip]').focus();
+    return;
+  }
+  if (remove !== undefined) {
+    const entry = getDay();
+    entry.tasks.splice(Number(remove), 1);
+    save(entry);
+  } else if (nextView) {
+    view = nextView;
+    if (view === "Today") selected = dateKey();
+  } else if (day) {
+    selected = day;
+    view = days[day] ? "Result" : "Today";
+  } else if (action === "edit") {
+    view = "Today";
+  } else if (action === "previous" || action === "next") {
+    week = shift(week, action === "previous" ? -7 : 7);
+  }
+  render(true);
+});
+render();
+</script>
+</body>
+</html>
